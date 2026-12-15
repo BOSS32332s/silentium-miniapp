@@ -236,12 +236,14 @@ function renderColors() {
   colorFilter.value = selectedColor;
 }
 
-languageButton.addEventListener("click", () => {
+languageButton.addEventListener("click", (event) => {
+  event.stopPropagation();
   const isOpen = !languageMenu.hidden;
   languageMenu.hidden = isOpen;
   languageButton.setAttribute("aria-expanded", String(!isOpen));
 });
 languageMenu.addEventListener("click", (event) => {
+  event.stopPropagation();
   const option = event.target.closest("[data-language]");
   if (!option) return;
   language = option.dataset.language;
@@ -498,6 +500,10 @@ cartBackdrop.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !languageMenu.hidden) {
+    languageMenu.hidden = true;
+    languageButton.setAttribute("aria-expanded", "false");
+  }
   if (event.key === "Escape" && !backdrop.hidden) closeProduct();
   if (event.key === "Escape" && !cartBackdrop.hidden) {
     cartBackdrop.hidden = true;
