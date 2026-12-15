@@ -17,9 +17,20 @@
             src="https://silentiumsale.ru/uploads/misc/muvtykwr-3332d9f78e51.webp"
             alt="SILENTIUM"
           />
-          <span class="brand-caption">Мужская одежда и аксессуары</span>
+          <span class="brand-caption" data-i18n="brandCaption">Мужская одежда и аксессуары</span>
         </div>
-        <a class="channel-link" href="https://t.me/silentiumsale" target="_blank" rel="noreferrer">Канал <span>↗</span></a>
+        <div class="topbar-actions">
+          <div class="language-picker">
+            <button class="language-button" id="languageButton" type="button" aria-label="Выбрать язык" data-i18n-aria="languageAria" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+            </button>
+            <div class="language-menu" id="languageMenu" role="menu" hidden>
+              <button type="button" role="menuitemradio" data-language="ru">Русский</button>
+              <button type="button" role="menuitemradio" data-language="en">English</button>
+            </div>
+          </div>
+          <a class="channel-link" href="https://t.me/silentiumsale" target="_blank" rel="noreferrer"><span data-i18n="channel">Канал</span> <span>↗</span></a>
+        </div>
       </header>
 
       <section class="hero" aria-labelledby="hero-title">
@@ -27,8 +38,8 @@
         <div class="hero__content">
           <p class="eyebrow">КОЛЛЕКЦИЯ SS26</p>
           <h1 id="hero-title">TUTTO<br /><em>PASSA</em></h1>
-          <p class="hero__note">Тихая уверенность с первого дня.</p>
-          <button class="hero__button" id="showCatalog" type="button">Смотреть каталог <span>↓</span></button>
+          <p class="hero__note" data-i18n="heroNote">Тихая уверенность с первого дня.</p>
+          <button class="hero__button" id="showCatalog" type="button"><span data-i18n="showCatalog">Смотреть каталог</span> <span>↓</span></button>
         </div>
         <div class="hero__number" aria-hidden="true">01</div>
       </section>
@@ -36,79 +47,79 @@
       <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">ВЫБРАННОЕ</p>
-            <h2 id="catalog-title">Каталог</h2>
+            <p class="eyebrow" data-i18n="selected">ВЫБРАННОЕ</p>
+            <h2 id="catalog-title" data-i18n="catalog">Каталог</h2>
           </div>
           <div class="catalog-actions">
             <span class="product-count" id="productCount"></span>
-            <button class="cart-button" id="cartButton" type="button">Корзина <span id="cartCount">0</span></button>
+            <button class="cart-button" id="cartButton" type="button"><span id="cartLabel" data-i18n="cart">Корзина</span> <span id="cartCount">0</span></button>
           </div>
         </div>
 
         <label class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" placeholder="Найти товар" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Найти товар" data-i18n-placeholder="search" autocomplete="off" />
           <span class="search-shortcut" aria-hidden="true">⌘ K</span>
         </label>
 
-        <nav class="category-tabs" id="categoryTabs" aria-label="Категории товаров">
-          <button class="category-tab is-active" type="button" data-category="all">Все</button>
-          <button class="category-tab" type="button" data-category="Футболки">Футболки</button>
-          <button class="category-tab" type="button" data-category="Верхняя одежда">Верхняя одежда</button>
-          <button class="category-tab" type="button" data-category="Аксессуары">Аксессуары</button>
+        <nav class="category-tabs" id="categoryTabs" aria-label="Категории товаров" data-i18n-aria="categoriesAria">
+          <button class="category-tab is-active" type="button" data-category="all" data-i18n="all">Все</button>
+          <button class="category-tab" type="button" data-category="Футболки" data-i18n="tshirts">Футболки</button>
+          <button class="category-tab" type="button" data-category="Верхняя одежда" data-i18n="outerwear">Верхняя одежда</button>
+          <button class="category-tab" type="button" data-category="Аксессуары" data-i18n="accessories">Аксессуары</button>
         </nav>
 
         <details class="filters">
-          <summary><span>Фильтры</span><span class="filter-mark">＋</span></summary>
+          <summary><span data-i18n="filters">Фильтры</span><span class="filter-mark">＋</span></summary>
           <div class="filter-grid">
-            <label>Размер
+            <label><span data-i18n="size">Размер</span>
               <select id="sizeFilter">
-                <option value="">Любой</option>
+                <option value="" data-i18n="any">Любой</option>
                 <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>ONE</option>
               </select>
             </label>
-            <label>Цвет
-              <select id="colorFilter"><option value="">Любой</option></select>
+            <label><span data-i18n="color">Цвет</span>
+              <select id="colorFilter"><option value="" data-i18n="any">Любой</option></select>
             </label>
-            <label>Метка
+            <label><span data-i18n="tag">Метка</span>
               <select id="badgeFilter">
-                <option value="">Любая</option>
-                <option value="BEST SELLER">Бестселлер</option>
-                <option value="NEW IN">Новинка</option>
-                <option value="SALE">Скидка</option>
+                <option value="" data-i18n="anyF">Любая</option>
+                <option value="BEST SELLER" data-i18n="bestSeller">Бестселлер</option>
+                <option value="NEW IN" data-i18n="newIn">Новинка</option>
+                <option value="SALE" data-i18n="sale">Скидка</option>
               </select>
             </label>
-            <label>Сортировка
+            <label><span data-i18n="sort">Сортировка</span>
               <select id="sortFilter">
-                <option value="featured">Сначала популярные</option>
-                <option value="price-asc">Сначала дешевле</option>
-                <option value="price-desc">Сначала дороже</option>
+                <option value="featured" data-i18n="popular">Сначала популярные</option>
+                <option value="price-asc" data-i18n="priceLow">Сначала дешевле</option>
+                <option value="price-desc" data-i18n="priceHigh">Сначала дороже</option>
               </select>
             </label>
           </div>
         </details>
 
         <div class="product-grid" id="productGrid" aria-live="polite"></div>
-        <p class="empty-state" id="emptyState" hidden>По этому запросу товаров нет.</p>
+        <p class="empty-state" id="emptyState" data-i18n="empty" hidden>По этому запросу товаров нет.</p>
       </section>
 
       <footer class="app-footer">
         <p class="footer-mark">SILENTIUM</p>
-        <p>Снимок каталога от 14.12.2026. Наличие и оформление заказа — на сайте магазина.</p>
+        <p data-i18n="footerNote">Снимок каталога от 14.12.2026. Наличие и оформление заказа — на сайте магазина.</p>
         <a href="https://silentiumsale.ru/" target="_blank" rel="noreferrer">silentiumsale.ru <span>↗</span></a>
       </footer>
     </main>
 
     <div class="modal-backdrop" id="productBackdrop" hidden>
       <section class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-        <button class="sheet-close" id="closeSheet" type="button" aria-label="Закрыть">×</button>
+        <button class="sheet-close" id="closeSheet" type="button" aria-label="Закрыть" data-i18n-aria="close">×</button>
         <div id="productDetails"></div>
       </section>
     </div>
 
     <div class="modal-backdrop" id="cartBackdrop" hidden>
       <section class="product-sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-        <button class="sheet-close" id="closeCart" type="button" aria-label="Закрыть">×</button>
+        <button class="sheet-close" id="closeCart" type="button" aria-label="Закрыть" data-i18n-aria="close">×</button>
         <div id="cartDetails"></div>
       </section>
     </div>

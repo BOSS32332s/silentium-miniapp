@@ -157,9 +157,105 @@ const productDetails = document.getElementById("productDetails");
 const cartBackdrop = document.getElementById("cartBackdrop");
 const cartDetails = document.getElementById("cartDetails");
 const cartCount = document.getElementById("cartCount");
+const languageMenu = document.getElementById("languageMenu");
+const languageButton = document.getElementById("languageButton");
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("silentium-cart-v1") || "[]"); } catch { cart = []; }
 let activeCategory = "all";
+const translations = {
+  ru: {
+    brandCaption: "Мужская одежда и аксессуары", channel: "Канал", languageAria: "Выбрать язык", heroNote: "Тихая уверенность с первого дня.", showCatalog: "Смотреть каталог",
+    selected: "ВЫБРАННОЕ", catalog: "Каталог", cart: "Корзина", search: "Найти товар", categoriesAria: "Категории товаров",
+    all: "Все", tshirts: "Футболки", outerwear: "Верхняя одежда", accessories: "Аксессуары", filters: "Фильтры", size: "Размер", any: "Любой", color: "Цвет", tag: "Метка", anyF: "Любая",
+    bestSeller: "Бестселлер", newIn: "Новинка", sale: "Скидка", sort: "Сортировка", popular: "Сначала популярные", priceLow: "Сначала дешевле", priceHigh: "Сначала дороже",
+    empty: "По этому запросу товаров нет.", footerNote: "Снимок каталога от 14.12.2026. Наличие и оформление заказа — на сайте магазина.", close: "Закрыть",
+    soldOut: "Нет в наличии", inStock: "В наличии", preorder: "Предзаказ · около 5 дней", fewLeft: "Осталось мало", colorLabel: "Цвет", sizeLabel: "Размер",
+    selectedVariant: "Выбранный вариант:", checkVariant: "Перед отправкой заявки проверь выбранный вариант.", addCart: "Добавить в корзину", details: "Подробнее на сайте",
+    cartTitle: "Корзина", emptyCart: "Корзина пока пустая.", decrease: "Уменьшить количество", increase: "Увеличить количество", remove: "Убрать", total: "Итого",
+    consent: "Отправить магазину список товаров и мой Telegram‑профиль, чтобы менеджер связался со мной.", submit: "Отправить заявку",
+    footnote: "Телефон, адрес и оплата здесь не запрашиваются. После заявки менеджер уточнит детали.", openInTelegram: "Открой каталог кнопкой «Открыть каталог» в чате с ботом, чтобы отправить заявку.",
+    count: (n) => `${n} ${n === 1 ? "товар" : n < 5 ? "товара" : "товаров"}`,
+    names: {"sample-clutch":"Клатч Sample", "tee-tutto-white":"Футболка Tutto Passa", "hoodie-tutto-navy":"Худи Tutto Passa", "bond-gloves":"Кожаные перчатки \"Bond\"", "heyn-bracelet":"Браслет Heyn", "tee-sttropez-navy":"Футболка St.Tropez", "tee-tutto-navy":"Футболка Tutto Passa", "clase-azul-lamp":"Лампа Clase Azul", "tee-sttropez-white":"Футболка St.Tropez"},
+    categories: {"Футболки":"Футболки", "Верхняя одежда":"Верхняя одежда", "Аксессуары":"Аксессуары"},
+    colors: {"Чёрный":"Чёрный", "Белый":"Белый", "Тёмно-синий":"Тёмно-синий", "Коричневый":"Коричневый"},
+  },
+  en: {
+    brandCaption: "Men’s clothing & accessories", channel: "Channel", languageAria: "Choose language", heroNote: "Quiet confidence from day one.", showCatalog: "Browse collection",
+    selected: "SELECTED PIECES", catalog: "Collection", cart: "Cart", search: "Search products", categoriesAria: "Product categories",
+    all: "All", tshirts: "T-shirts", outerwear: "Outerwear", accessories: "Accessories", filters: "Filters", size: "Size", any: "Any", color: "Color", tag: "Label", anyF: "Any",
+    bestSeller: "Bestseller", newIn: "New in", sale: "Sale", sort: "Sort by", popular: "Featured", priceLow: "Price: low to high", priceHigh: "Price: high to low",
+    empty: "No products match your search.", footerNote: "Catalog snapshot dated Dec 14, 2026. Check availability and place orders on the store website.", close: "Close",
+    soldOut: "Sold out", inStock: "In stock", preorder: "Pre-order · about 5 days", fewLeft: "Low stock", colorLabel: "Color", sizeLabel: "Size",
+    selectedVariant: "Selected option:", checkVariant: "Check your selected option before sending a request.", addCart: "Add to cart", details: "View on website",
+    cartTitle: "Your cart", emptyCart: "Your cart is empty.", decrease: "Decrease quantity", increase: "Increase quantity", remove: "Remove", total: "Total",
+    consent: "Send the item list and my Telegram profile to the store so a manager can contact me.", submit: "Send request",
+    footnote: "No phone number, address, or payment details are requested here. The manager will confirm the details.", openInTelegram: "Open the catalog using the “Open catalog” button in your bot chat to send a request.",
+    count: (n) => `${n} ${n === 1 ? "product" : "products"}`,
+    names: {"sample-clutch":"Sample clutch", "tee-tutto-white":"Tutto Passa T-shirt", "hoodie-tutto-navy":"Tutto Passa hoodie", "bond-gloves":"Bond leather gloves", "heyn-bracelet":"Heyn bracelet", "tee-sttropez-navy":"St.Tropez T-shirt", "tee-tutto-navy":"Tutto Passa T-shirt", "clase-azul-lamp":"Clase Azul lamp", "tee-sttropez-white":"St.Tropez T-shirt"},
+    categories: {"Футболки":"T-shirts", "Верхняя одежда":"Outerwear", "Аксессуары":"Accessories"},
+    colors: {"Чёрный":"Black", "Белый":"White", "Тёмно-синий":"Navy", "Коричневый":"Brown"},
+  },
+};
+let language = "ru";
+try {
+  const savedLanguage = localStorage.getItem("silentium-language");
+  const telegramLanguage = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code?.slice(0, 2);
+  language = savedLanguage === "en" || savedLanguage === "ru" ? savedLanguage : (telegramLanguage === "en" ? "en" : "ru");
+} catch { language = "ru"; }
+const t = (key) => translations[language][key];
+const productName = (product) => translations[language].names[product.id] || product.name;
+const localizedCategory = (category) => translations[language].categories[category] || category;
+const localizedColor = (color) => translations[language].colors[color] || color;
+const localizedStatus = (status) => ({"Нет в наличии": t("soldOut"), "В наличии": t("inStock"), "Предзаказ · около 5 дней": t("preorder"), "Осталось мало": t("fewLeft")})[status] || status;
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = language === "en" ? "SILENTIUM — collection" : "SILENTIUM — каталог";
+  document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => { element.setAttribute("aria-label", t(element.dataset.i18nAria)); });
+  languageMenu.querySelectorAll("[data-language]").forEach((option) => option.setAttribute("aria-checked", String(option.dataset.language === language)));
+  renderColors();
+  renderProducts();
+  if (!cartBackdrop.hidden) renderCart();
+  if (!backdrop.hidden) {
+    const productId = productDetails.dataset.productId;
+    const product = products.find((entry) => entry.id === productId);
+    if (product) {
+      const selected = {};
+      productDetails.querySelectorAll(".option-pill.is-selected").forEach((option) => { selected[option.dataset.optionGroup] = option.dataset.optionValue; });
+      openProduct(product, selected);
+    }
+  }
+}
+
+function renderColors() {
+  const selectedColor = colorFilter.value;
+  colorFilter.innerHTML = `<option value="">${t("any")}</option>` + [...new Set(products.flatMap((product) => product.colors))]
+    .map((color) => `<option value="${escapeHtml(color)}">${escapeHtml(localizedColor(color))}</option>`).join("");
+  colorFilter.value = selectedColor;
+}
+
+languageButton.addEventListener("click", () => {
+  const isOpen = !languageMenu.hidden;
+  languageMenu.hidden = isOpen;
+  languageButton.setAttribute("aria-expanded", String(!isOpen));
+});
+languageMenu.addEventListener("click", (event) => {
+  const option = event.target.closest("[data-language]");
+  if (!option) return;
+  language = option.dataset.language;
+  try { localStorage.setItem("silentium-language", language); } catch {}
+  languageMenu.hidden = true;
+  languageButton.setAttribute("aria-expanded", "false");
+  applyLanguage();
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".language-picker")) {
+    languageMenu.hidden = true;
+    languageButton.setAttribute("aria-expanded", "false");
+  }
+});
 
 function money(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " ₽";
@@ -187,13 +283,13 @@ function renderCart() {
     const product = products.find((entry) => entry.id === item.id);
     if (!product) return "";
     return `<article class="cart-line">
-      <div><p class="cart-line__name">${escapeHtml(product.name)}</p><p class="cart-line__variant">${escapeHtml(item.color)} · ${escapeHtml(item.size)}</p></div>
+      <div><p class="cart-line__name">${escapeHtml(productName(product))}</p><p class="cart-line__variant">${escapeHtml(localizedColor(item.color))} · ${escapeHtml(item.size)}</p></div>
       <strong class="cart-line__price">${money(product.price * item.quantity)}</strong>
       <div class="cart-line__controls">
-        <button type="button" data-cart-action="decrease" data-cart-index="${index}" aria-label="Уменьшить количество">−</button>
+        <button type="button" data-cart-action="decrease" data-cart-index="${index}" aria-label="${t("decrease")}">−</button>
         <span>${item.quantity}</span>
-        <button type="button" data-cart-action="increase" data-cart-index="${index}" aria-label="Увеличить количество">＋</button>
-        <button class="cart-line__remove" type="button" data-cart-action="remove" data-cart-index="${index}">Убрать</button>
+        <button type="button" data-cart-action="increase" data-cart-index="${index}" aria-label="${t("increase")}">＋</button>
+        <button class="cart-line__remove" type="button" data-cart-action="remove" data-cart-index="${index}">${t("remove")}</button>
       </div>
     </article>`;
   }).join("");
@@ -201,15 +297,15 @@ function renderCart() {
     const product = products.find((entry) => entry.id === item.id);
     return sum + (product ? product.price * item.quantity : 0);
   }, 0);
-  cartDetails.innerHTML = `<h2 class="cart-title" id="cartTitle">Корзина</h2>
+  cartDetails.innerHTML = `<h2 class="cart-title" id="cartTitle">${t("cartTitle")}</h2>
     ${cart.length ? `<div class="cart-lines">${lines}</div>
-      <p class="cart-total"><span>Итого</span><span>${money(total)}</span></p>
+      <p class="cart-total"><span>${t("total")}</span><span>${money(total)}</span></p>
       <label class="order-consent"><input id="orderConsent" type="checkbox" />
-        <span>Отправить магазину список товаров и мой Telegram‑профиль, чтобы менеджер связался со мной.</span>
+        <span>${t("consent")}</span>
       </label>
-      <button class="order-submit" id="submitOrder" type="button" disabled>Отправить заявку</button>
-      <p class="cart-footnote">Телефон, адрес и оплата здесь не запрашиваются. После заявки менеджер уточнит детали.</p>`
-      : `<p class="cart-empty">Корзина пока пустая.</p>`}`;
+      <button class="order-submit" id="submitOrder" type="button" disabled>${t("submit")}</button>
+      <p class="cart-footnote">${t("footnote")}</p>`
+      : `<p class="cart-empty">${t("emptyCart")}</p>`}`;
 
   const consent = cartDetails.querySelector("#orderConsent");
   const submit = cartDetails.querySelector("#submitOrder");
@@ -220,7 +316,7 @@ function renderCart() {
 function submitOrder() {
   if (!telegram || typeof telegram.sendData !== "function") {
     const note = cartDetails.querySelector(".cart-footnote");
-    if (note) note.textContent = "Открой каталог кнопкой «Открыть каталог» в чате с ботом, чтобы отправить заявку.";
+    if (note) note.textContent = t("openInTelegram");
     return;
   }
   const payload = {
@@ -237,16 +333,6 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function populateColors() {
-  const colors = [...new Set(products.flatMap((product) => product.colors))];
-  for (const color of colors) {
-    const option = document.createElement("option");
-    option.value = color;
-    option.textContent = color;
-    colorFilter.append(option);
-  }
-}
-
 function visibleProducts() {
   const query = searchInput.value.trim().toLocaleLowerCase("ru-RU");
   const size = sizeFilter.value;
@@ -254,7 +340,7 @@ function visibleProducts() {
   const badge = badgeFilter.value;
   let result = products.filter((product) => {
     const matchesCategory = activeCategory === "all" || product.category === activeCategory;
-    const matchesQuery = !query || `${product.name} ${product.category} ${product.color}`.toLocaleLowerCase("ru-RU").includes(query);
+    const matchesQuery = !query || `${productName(product)} ${product.name} ${localizedCategory(product.category)} ${product.category} ${localizedColor(product.color)} ${product.color}`.toLocaleLowerCase(language === "en" ? "en" : "ru-RU").includes(query);
     const matchesSize = !size || product.sizes.includes(size);
     const matchesColor = !color || product.colors.includes(color);
     const matchesBadge = !badge || product.badge === badge;
@@ -268,20 +354,20 @@ function visibleProducts() {
 
 function renderProducts() {
   const visible = visibleProducts();
-  count.textContent = `${visible.length} ${visible.length === 1 ? "товар" : visible.length < 5 ? "товара" : "товаров"}`;
+  count.textContent = t("count")(visible.length);
   emptyState.hidden = visible.length > 0;
   grid.innerHTML = visible.map((product) => `
-    <button class="product-card" type="button" data-product-id="${escapeHtml(product.id)}" aria-label="Открыть ${escapeHtml(product.name)}">
+    <button class="product-card" type="button" data-product-id="${escapeHtml(product.id)}" aria-label="${language === "en" ? "Open" : "Открыть"} ${escapeHtml(productName(product))}">
       <div class="product-card__media">
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)} — ${escapeHtml(product.color)}" loading="lazy" />
+        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(productName(product))} — ${escapeHtml(localizedColor(product.color))}" loading="lazy" />
         <span class="product-card__badge ${product.badge === "SALE" ? "product-card__badge--sale" : ""}">${escapeHtml(product.badge)}</span>
-        ${product.available ? "" : "<span class=\"product-card__soldout\">Нет в наличии</span>"}
-        ${product.available && product.status !== "В наличии" ? `<span class="product-card__status">${escapeHtml(product.status)}</span>` : ""}
+        ${product.available ? "" : `<span class="product-card__soldout">${t("soldOut")}</span>`}
+        ${product.available && product.status !== "В наличии" ? `<span class="product-card__status">${escapeHtml(localizedStatus(product.status))}</span>` : ""}
       </div>
       <div class="product-card__info">
-        <p class="product-card__category">${escapeHtml(product.category)}</p>
-        <p class="product-card__name">${escapeHtml(product.name)}</p>
-        <p class="product-card__color">${escapeHtml(product.color)}</p>
+        <p class="product-card__category">${escapeHtml(localizedCategory(product.category))}</p>
+        <p class="product-card__name">${escapeHtml(productName(product))}</p>
+        <p class="product-card__color">${escapeHtml(localizedColor(product.color))}</p>
         <div class="product-card__prices">
           <span class="product-card__price">${money(product.price)}</span>
           ${product.oldPrice ? `<span class="product-card__old-price">${money(product.oldPrice)}</span>` : ""}
@@ -295,29 +381,30 @@ function renderProducts() {
   });
 }
 
-function openProduct(product) {
+function openProduct(product, selectedValues = {}) {
+  productDetails.dataset.productId = product.id;
   const selected = {
-    color: product.colors[0],
-    size: product.sizes[0],
+    color: product.colors.includes(selectedValues.color) ? selectedValues.color : product.colors[0],
+    size: product.sizes.includes(selectedValues.size) ? selectedValues.size : product.sizes[0],
   };
   const options = [
-    `<div><span class="sheet-option-label">Цвет</span><div class="option-pills">${product.colors.map((color, index) => `<button class="option-pill${index === 0 ? " is-selected" : ""}" type="button" data-option-group="color" data-option-value="${escapeHtml(color)}" aria-pressed="${index === 0}">${escapeHtml(color)}</button>`).join("")}</div></div>`,
-    `<div><span class="sheet-option-label">Размер</span><div class="option-pills">${product.sizes.map((size, index) => `<button class="option-pill${index === 0 ? " is-selected" : ""}" type="button" data-option-group="size" data-option-value="${escapeHtml(size)}" aria-pressed="${index === 0}">${escapeHtml(size)}</button>`).join("")}</div></div>`,
+    `<div><span class="sheet-option-label">${t("colorLabel")}</span><div class="option-pills">${product.colors.map((color) => { const isSelected = color === selected.color; return `<button class="option-pill${isSelected ? " is-selected" : ""}" type="button" data-option-group="color" data-option-value="${escapeHtml(color)}" aria-pressed="${isSelected}">${escapeHtml(localizedColor(color))}</button>`; }).join("")}</div></div>`,
+    `<div><span class="sheet-option-label">${t("sizeLabel")}</span><div class="option-pills">${product.sizes.map((size) => { const isSelected = size === selected.size; return `<button class="option-pill${isSelected ? " is-selected" : ""}" type="button" data-option-group="size" data-option-value="${escapeHtml(size)}" aria-pressed="${isSelected}">${escapeHtml(size)}</button>`; }).join("")}</div></div>`,
   ].join("");
 
   productDetails.innerHTML = `
-    <img class="sheet-image" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
+    <img class="sheet-image" src="${escapeHtml(product.image)}" alt="${escapeHtml(productName(product))}" />
     <div class="sheet-content">
-      <p class="sheet-category">${escapeHtml(product.category)} · ${escapeHtml(product.badge)}</p>
-      <h2 class="sheet-title" id="sheetTitle">${escapeHtml(product.name)}</h2>
+      <p class="sheet-category">${escapeHtml(localizedCategory(product.category))} · ${escapeHtml(product.badge)}</p>
+      <h2 class="sheet-title" id="sheetTitle">${escapeHtml(productName(product))}</h2>
       <div class="sheet-prices"><span class="sheet-price">${money(product.price)}</span>${product.oldPrice ? `<span class="sheet-old-price">${money(product.oldPrice)}</span>` : ""}</div>
-      <p class="sheet-status">${escapeHtml(product.status)}</p>
+      <p class="sheet-status">${escapeHtml(localizedStatus(product.status))}</p>
       <div class="sheet-options">${options}</div>
-      <p class="sheet-selected">Выбранный вариант: <strong>${escapeHtml(selected.color)} · ${escapeHtml(selected.size)}</strong></p>
-      <p class="sheet-note">Перед отправкой заявки проверь выбранный вариант.</p>
+      <p class="sheet-selected">${t("selectedVariant")} <strong>${escapeHtml(localizedColor(selected.color))} · ${escapeHtml(selected.size)}</strong></p>
+      <p class="sheet-note">${t("checkVariant")}</p>
       <div class="sheet-actions">
-        <button class="sheet-primary sheet-primary-button" type="button" data-add-to-cart ${product.available ? "" : "disabled"}>${product.available ? "Добавить в корзину" : "Нет в наличии"}</button>
-        <a class="sheet-secondary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">Подробнее на сайте</a>
+        <button class="sheet-primary sheet-primary-button" type="button" data-add-to-cart ${product.available ? "" : "disabled"}>${product.available ? t("addCart") : t("soldOut")}</button>
+        <a class="sheet-secondary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">${t("details")}</a>
       </div>
     </div>
   `;
@@ -339,7 +426,7 @@ function openProduct(product) {
         option.classList.toggle("is-selected", isSelected);
         option.setAttribute("aria-pressed", String(isSelected));
       });
-      productDetails.querySelector(".sheet-selected strong").textContent = `${selected.color} · ${selected.size}`;
+      productDetails.querySelector(".sheet-selected strong").textContent = `${localizedColor(selected.color)} · ${selected.size}`;
     });
   });
   productDetails.querySelector("[data-add-to-cart]").addEventListener("click", () => addToCart(product, selected));
@@ -422,6 +509,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-populateColors();
+renderColors();
 saveCart();
+applyLanguage();
 renderProducts();
