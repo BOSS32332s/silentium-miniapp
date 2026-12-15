@@ -39,7 +39,10 @@
             <p class="eyebrow">ВЫБРАННОЕ</p>
             <h2 id="catalog-title">Каталог</h2>
           </div>
-          <span class="product-count" id="productCount"></span>
+          <div class="catalog-actions">
+            <span class="product-count" id="productCount"></span>
+            <button class="cart-button" id="cartButton" type="button">Корзина <span id="cartCount">0</span></button>
+          </div>
         </div>
 
         <label class="search-box">
@@ -100,6 +103,13 @@
       <section class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <button class="sheet-close" id="closeSheet" type="button" aria-label="Закрыть">×</button>
         <div id="productDetails"></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="cartBackdrop" hidden>
+      <section class="product-sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+        <button class="sheet-close" id="closeCart" type="button" aria-label="Закрыть">×</button>
+        <div id="cartDetails"></div>
       </section>
     </div>
 

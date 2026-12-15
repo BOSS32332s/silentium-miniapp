@@ -1,5 +1,3 @@
-const STORE_URL = "https://silentiumsale.ru/";
-
 const products = [
   {
     id: "sample-clutch",
@@ -156,10 +154,81 @@ const sortFilter = document.getElementById("sortFilter");
 const emptyState = document.getElementById("emptyState");
 const backdrop = document.getElementById("productBackdrop");
 const productDetails = document.getElementById("productDetails");
+const cartBackdrop = document.getElementById("cartBackdrop");
+const cartDetails = document.getElementById("cartDetails");
+const cartCount = document.getElementById("cartCount");
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("silentium-cart-v1") || "[]"); } catch { cart = []; }
 let activeCategory = "all";
 
 function money(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " ₽";
+}
+
+function saveCart() {
+  localStorage.setItem("silentium-cart-v1", JSON.stringify(cart));
+  cartCount.textContent = String(cart.reduce((sum, item) => sum + item.quantity, 0));
+}
+
+function addToCart(product, selected) {
+  if (!product.available) return;
+  const found = cart.find((item) => item.id === product.id && item.color === selected.color && item.size === selected.size);
+  if (found) found.quantity = Math.min(found.quantity + 1, 5);
+  else cart.push({id: product.id, color: selected.color, size: selected.size, quantity: 1});
+  saveCart();
+  closeProduct();
+  renderCart();
+  cartBackdrop.hidden = false;
+  document.body.classList.add("modal-open");
+}
+
+function renderCart() {
+  const lines = cart.map((item, index) => {
+    const product = products.find((entry) => entry.id === item.id);
+    if (!product) return "";
+    return `<article class="cart-line">
+      <div><p class="cart-line__name">${escapeHtml(product.name)}</p><p class="cart-line__variant">${escapeHtml(item.color)} · ${escapeHtml(item.size)}</p></div>
+      <strong class="cart-line__price">${money(product.price * item.quantity)}</strong>
+      <div class="cart-line__controls">
+        <button type="button" data-cart-action="decrease" data-cart-index="${index}" aria-label="Уменьшить количество">−</button>
+        <span>${item.quantity}</span>
+        <button type="button" data-cart-action="increase" data-cart-index="${index}" aria-label="Увеличить количество">＋</button>
+        <button class="cart-line__remove" type="button" data-cart-action="remove" data-cart-index="${index}">Убрать</button>
+      </div>
+    </article>`;
+  }).join("");
+  const total = cart.reduce((sum, item) => {
+    const product = products.find((entry) => entry.id === item.id);
+    return sum + (product ? product.price * item.quantity : 0);
+  }, 0);
+  cartDetails.innerHTML = `<h2 class="cart-title" id="cartTitle">Корзина</h2>
+    ${cart.length ? `<div class="cart-lines">${lines}</div>
+      <p class="cart-total"><span>Итого</span><span>${money(total)}</span></p>
+      <label class="order-consent"><input id="orderConsent" type="checkbox" />
+        <span>Отправить магазину список товаров и мой Telegram‑профиль, чтобы менеджер связался со мной.</span>
+      </label>
+      <button class="order-submit" id="submitOrder" type="button" disabled>Отправить заявку</button>
+      <p class="cart-footnote">Телефон, адрес и оплата здесь не запрашиваются. После заявки менеджер уточнит детали.</p>`
+      : `<p class="cart-empty">Корзина пока пустая.</p>`}`;
+
+  const consent = cartDetails.querySelector("#orderConsent");
+  const submit = cartDetails.querySelector("#submitOrder");
+  if (consent && submit) consent.addEventListener("change", () => { submit.disabled = !consent.checked; });
+  if (submit) submit.addEventListener("click", submitOrder);
+}
+
+function submitOrder() {
+  if (!telegram || typeof telegram.sendData !== "function") {
+    const note = cartDetails.querySelector(".cart-footnote");
+    if (note) note.textContent = "Открой каталог кнопкой «Открыть каталог» в чате с ботом, чтобы отправить заявку.";
+    return;
+  }
+  const payload = {
+    type: "order",
+    consent: true,
+    items: cart.map(({id, color, size, quantity}) => ({id, color, size, quantity})),
+  };
+  telegram.sendData(JSON.stringify(payload));
 }
 
 function escapeHtml(value) {
@@ -245,10 +314,10 @@ function openProduct(product) {
       <p class="sheet-status">${escapeHtml(product.status)}</p>
       <div class="sheet-options">${options}</div>
       <p class="sheet-selected">Выбранный вариант: <strong>${escapeHtml(selected.color)} · ${escapeHtml(selected.size)}</strong></p>
-      <p class="sheet-note">Перед заказом проверь этот вариант на сайте магазина.</p>
+      <p class="sheet-note">Перед отправкой заявки проверь выбранный вариант.</p>
       <div class="sheet-actions">
-        <a class="sheet-primary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">${product.available ? "Открыть товар на сайте" : "Посмотреть товар"}</a>
-        <a class="sheet-secondary" href="${STORE_URL}" target="_blank" rel="noreferrer">Весь каталог на сайте</a>
+        <button class="sheet-primary sheet-primary-button" type="button" data-add-to-cart ${product.available ? "" : "disabled"}>${product.available ? "Добавить в корзину" : "Нет в наличии"}</button>
+        <a class="sheet-secondary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">Подробнее на сайте</a>
       </div>
     </div>
   `;
@@ -273,6 +342,7 @@ function openProduct(product) {
       productDetails.querySelector(".sheet-selected strong").textContent = `${selected.color} · ${selected.size}`;
     });
   });
+  productDetails.querySelector("[data-add-to-cart]").addEventListener("click", () => addToCart(product, selected));
   backdrop.hidden = false;
   document.body.classList.add("modal-open");
 }
@@ -309,8 +379,43 @@ document.getElementById("closeSheet").addEventListener("click", closeProduct);
 backdrop.addEventListener("click", (event) => {
   if (event.target === backdrop) closeProduct();
 });
+
+document.getElementById("cartButton").addEventListener("click", () => {
+  renderCart();
+  cartBackdrop.hidden = false;
+  document.body.classList.add("modal-open");
+});
+document.getElementById("closeCart").addEventListener("click", () => {
+  cartBackdrop.hidden = true;
+  document.body.classList.remove("modal-open");
+});
+cartDetails.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-cart-action]");
+  if (!button) return;
+  const index = Number(button.dataset.cartIndex);
+  const item = cart[index];
+  if (!item) return;
+  if (button.dataset.cartAction === "remove") cart.splice(index, 1);
+  if (button.dataset.cartAction === "increase") item.quantity = Math.min(item.quantity + 1, 5);
+  if (button.dataset.cartAction === "decrease") {
+    item.quantity -= 1;
+    if (item.quantity <= 0) cart.splice(index, 1);
+  }
+  saveCart();
+  renderCart();
+});
+cartBackdrop.addEventListener("click", (event) => {
+  if (event.target === cartBackdrop) {
+    cartBackdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !backdrop.hidden) closeProduct();
+  if (event.key === "Escape" && !cartBackdrop.hidden) {
+    cartBackdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     searchInput.focus();
@@ -318,4 +423,5 @@ document.addEventListener("keydown", (event) => {
 });
 
 populateColors();
+saveCart();
 renderProducts();
