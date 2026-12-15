@@ -227,9 +227,13 @@ function renderProducts() {
 }
 
 function openProduct(product) {
+  const selected = {
+    color: product.colors[0],
+    size: product.sizes[0],
+  };
   const options = [
-    `<div><span class="sheet-option-label">Цвет</span><div class="option-pills">${product.colors.map((color) => `<span class="option-pill">${escapeHtml(color)}</span>`).join("")}</div></div>`,
-    `<div><span class="sheet-option-label">Размер</span><div class="option-pills">${product.sizes.map((size) => `<span class="option-pill">${escapeHtml(size)}</span>`).join("")}</div></div>`,
+    `<div><span class="sheet-option-label">Цвет</span><div class="option-pills">${product.colors.map((color, index) => `<button class="option-pill${index === 0 ? " is-selected" : ""}" type="button" data-option-group="color" data-option-value="${escapeHtml(color)}" aria-pressed="${index === 0}">${escapeHtml(color)}</button>`).join("")}</div></div>`,
+    `<div><span class="sheet-option-label">Размер</span><div class="option-pills">${product.sizes.map((size, index) => `<button class="option-pill${index === 0 ? " is-selected" : ""}" type="button" data-option-group="size" data-option-value="${escapeHtml(size)}" aria-pressed="${index === 0}">${escapeHtml(size)}</button>`).join("")}</div></div>`,
   ].join("");
 
   productDetails.innerHTML = `
@@ -240,8 +244,10 @@ function openProduct(product) {
       <div class="sheet-prices"><span class="sheet-price">${money(product.price)}</span>${product.oldPrice ? `<span class="sheet-old-price">${money(product.oldPrice)}</span>` : ""}</div>
       <p class="sheet-status">${escapeHtml(product.status)}</p>
       <div class="sheet-options">${options}</div>
+      <p class="sheet-selected">Выбранный вариант: <strong>${escapeHtml(selected.color)} · ${escapeHtml(selected.size)}</strong></p>
+      <p class="sheet-note">Перед заказом проверь этот вариант на сайте магазина.</p>
       <div class="sheet-actions">
-        <a class="sheet-primary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">${product.available ? "Подробнее и заказать" : "Посмотреть товар"}</a>
+        <a class="sheet-primary" href="${escapeHtml(product.url)}" target="_blank" rel="noreferrer">${product.available ? "Открыть товар на сайте" : "Посмотреть товар"}</a>
         <a class="sheet-secondary" href="${STORE_URL}" target="_blank" rel="noreferrer">Весь каталог на сайте</a>
       </div>
     </div>
@@ -253,6 +259,18 @@ function openProduct(product) {
         event.preventDefault();
         telegram.openLink(link.href);
       }
+    });
+  });
+  productDetails.querySelectorAll(".option-pill").forEach((button) => {
+    button.addEventListener("click", () => {
+      const group = button.dataset.optionGroup;
+      selected[group] = button.dataset.optionValue;
+      productDetails.querySelectorAll(`[data-option-group="${group}"]`).forEach((option) => {
+        const isSelected = option === button;
+        option.classList.toggle("is-selected", isSelected);
+        option.setAttribute("aria-pressed", String(isSelected));
+      });
+      productDetails.querySelector(".sheet-selected strong").textContent = `${selected.color} · ${selected.size}`;
     });
   });
   backdrop.hidden = false;
