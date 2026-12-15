@@ -252,13 +252,6 @@ languageMenu.addEventListener("click", (event) => {
   languageButton.setAttribute("aria-expanded", "false");
   applyLanguage();
 });
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".language-picker")) {
-    languageMenu.hidden = true;
-    languageButton.setAttribute("aria-expanded", "false");
-  }
-});
-
 function money(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " ₽";
 }
