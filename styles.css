@@ -125,6 +125,9 @@ a { color: inherit; text-decoration: none; }
 .footer-mark { margin: 0 0 4px; color: var(--text); font-size: 13px; font-weight: 750; letter-spacing: .16em; }
 .app-footer p:not(.footer-mark) { margin: 0 0 7px; }
 .app-footer a { color: var(--accent); }
+.suggestion-cta { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.suggestion-cta p { margin: 0 0 11px !important; color: var(--text); font-size: 12px; }
+.suggestion-open { padding: 9px 13px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font-size: 11px; cursor: pointer; }
 
 .modal-backdrop { position: fixed; z-index: 10; inset: 0; display: flex; align-items: end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(0,0,0,.67); backdrop-filter: blur(6px); }
 .product-sheet { position: relative; width: min(100%, 590px); max-height: 92dvh; overflow-y: auto; border: 1px solid rgba(255,255,255,.12); border-radius: 24px; background: #171716; box-shadow: 0 20px 70px rgba(0,0,0,.5); }
@@ -147,6 +150,15 @@ a { color: inherit; text-decoration: none; }
 .sheet-note { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .sheet-primary-button { width: 100%; padding: 12px; border: 0; cursor: pointer; }
 .cart-sheet { padding: 24px 18px 20px; }
+.suggestion-sheet { padding: 24px 18px 20px; }
+.suggestion-content { padding: 0; }
+.suggestion-description { margin: -5px 0 17px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.suggestion-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+.suggestion-content textarea { display: block; width: 100%; min-height: 116px; padding: 12px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; outline: none; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; line-height: 1.5; }
+.suggestion-content textarea:focus { border-color: var(--accent); }
+.suggestion-content textarea::placeholder { color: #77736f; }
+.suggestion-meta { display: flex; justify-content: space-between; min-height: 22px; padding-top: 5px; color: var(--muted); font-size: 9px; }
+.suggestion-consent { margin-top: 13px; }
 .cart-title { margin: 0 40px 18px 0; font-size: 23px; }
 .cart-empty { padding: 20px 0; color: var(--muted); font-size: 13px; }
 .cart-lines { display: grid; gap: 10px; }

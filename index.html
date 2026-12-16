@@ -106,6 +106,10 @@
       <footer class="app-footer">
         <p class="footer-mark">SILENTIUM</p>
         <p data-i18n="footerNote">Снимок каталога от 14.12.2026. Наличие и оформление заказа — на сайте магазина.</p>
+        <div class="suggestion-cta">
+          <p data-i18n="suggestionIntro">Хочешь видеть в каталоге что-то ещё? Напиши нам идею.</p>
+          <button class="suggestion-open" id="openSuggestion" type="button" data-i18n="suggestionButton">Предложить товар</button>
+        </div>
         <a href="https://silentiumsale.ru/" target="_blank" rel="noreferrer">silentiumsale.ru <span>↗</span></a>
       </footer>
     </main>
@@ -124,6 +128,23 @@
       </section>
     </div>
 
-    <script src="./app.js?v=language-picker-2" defer></script>
+    <div class="modal-backdrop" id="suggestionBackdrop" hidden>
+      <section class="product-sheet suggestion-sheet" role="dialog" aria-modal="true" aria-labelledby="suggestionTitle">
+        <button class="sheet-close" id="closeSuggestion" type="button" aria-label="Закрыть" data-i18n-aria="close">×</button>
+        <div class="suggestion-content">
+          <h2 class="cart-title" id="suggestionTitle" data-i18n="suggestionTitle">Предложи товар или идею</h2>
+          <p class="suggestion-description" data-i18n="suggestionDescription">Напиши, какую одежду, аксессуар или вещь ты хотел бы увидеть в продаже.</p>
+          <label class="suggestion-label" for="suggestionText" data-i18n="suggestionLabel">Твоё пожелание</label>
+          <textarea id="suggestionText" maxlength="1000" rows="5" placeholder="Например: хочу видеть больше ..." data-i18n-placeholder="suggestionPlaceholder"></textarea>
+          <div class="suggestion-meta"><span id="suggestionStatus" aria-live="polite"></span><span><span id="suggestionLength">0</span>/1000</span></div>
+          <label class="order-consent suggestion-consent"><input id="suggestionConsent" type="checkbox" />
+            <span data-i18n="suggestionConsent">Отправить магазину моё пожелание и Telegram‑профиль, чтобы команда могла ответить.</span>
+          </label>
+          <button class="order-submit" id="sendSuggestion" type="button" disabled data-i18n="suggestionSubmit">Отправить пожелание</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="./app.js?v=suggestions-1" defer></script>
   </body>
 </html>

@@ -159,6 +159,12 @@ const cartDetails = document.getElementById("cartDetails");
 const cartCount = document.getElementById("cartCount");
 const languageMenu = document.getElementById("languageMenu");
 const languageButton = document.getElementById("languageButton");
+const suggestionBackdrop = document.getElementById("suggestionBackdrop");
+const suggestionText = document.getElementById("suggestionText");
+const suggestionConsent = document.getElementById("suggestionConsent");
+const suggestionLength = document.getElementById("suggestionLength");
+const suggestionStatus = document.getElementById("suggestionStatus");
+const sendSuggestionButton = document.getElementById("sendSuggestion");
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("silentium-cart-v1") || "[]"); } catch { cart = []; }
 let activeCategory = "all";
@@ -174,6 +180,10 @@ const translations = {
     cartTitle: "Корзина", emptyCart: "Корзина пока пустая.", decrease: "Уменьшить количество", increase: "Увеличить количество", remove: "Убрать", total: "Итого",
     consent: "Отправить магазину список товаров и мой Telegram‑профиль, чтобы менеджер связался со мной.", submit: "Отправить заявку",
     footnote: "Телефон, адрес и оплата здесь не запрашиваются. После заявки менеджер уточнит детали.", openInTelegram: "Открой каталог кнопкой «Открыть каталог» в чате с ботом, чтобы отправить заявку.",
+    suggestionIntro: "Хочешь видеть в каталоге что-то ещё? Напиши нам идею.", suggestionButton: "Предложить товар", suggestionTitle: "Предложи товар или идею",
+    suggestionDescription: "Напиши, какую одежду, аксессуар или вещь ты хотел бы увидеть в продаже.", suggestionLabel: "Твоё пожелание", suggestionPlaceholder: "Например: хочу видеть больше ...",
+    suggestionConsent: "Отправить магазину моё пожелание и Telegram‑профиль, чтобы команда могла ответить.", suggestionSubmit: "Отправить пожелание", suggestionTooShort: "Напиши хотя бы 3 символа.",
+    suggestionTooLong: "Сообщение слишком длинное. Сократи его и попробуй снова.", suggestionOpenInTelegram: "Открой каталог кнопкой «Открыть каталог» в чате с ботом, чтобы отправить пожелание.",
     count: (n) => `${n} ${n === 1 ? "товар" : n < 5 ? "товара" : "товаров"}`,
     names: {"sample-clutch":"Клатч Sample", "tee-tutto-white":"Футболка Tutto Passa", "hoodie-tutto-navy":"Худи Tutto Passa", "bond-gloves":"Кожаные перчатки \"Bond\"", "heyn-bracelet":"Браслет Heyn", "tee-sttropez-navy":"Футболка St.Tropez", "tee-tutto-navy":"Футболка Tutto Passa", "clase-azul-lamp":"Лампа Clase Azul", "tee-sttropez-white":"Футболка St.Tropez"},
     categories: {"Футболки":"Футболки", "Верхняя одежда":"Верхняя одежда", "Аксессуары":"Аксессуары"},
@@ -190,6 +200,10 @@ const translations = {
     cartTitle: "Your cart", emptyCart: "Your cart is empty.", decrease: "Decrease quantity", increase: "Increase quantity", remove: "Remove", total: "Total",
     consent: "Send the item list and my Telegram profile to the store so a manager can contact me.", submit: "Send request",
     footnote: "No phone number, address, or payment details are requested here. The manager will confirm the details.", openInTelegram: "Open the catalog using the “Open catalog” button in your bot chat to send a request.",
+    suggestionIntro: "Want to see something else in the collection? Send us an idea.", suggestionButton: "Suggest a product", suggestionTitle: "Suggest a product or idea",
+    suggestionDescription: "Tell us what clothing, accessory, or other item you would like to see in the store.", suggestionLabel: "Your suggestion", suggestionPlaceholder: "For example: I’d like to see more ...",
+    suggestionConsent: "Send my suggestion and Telegram profile to the store so the team can reply.", suggestionSubmit: "Send suggestion", suggestionTooShort: "Please write at least 3 characters.",
+    suggestionTooLong: "This message is too long. Shorten it and try again.", suggestionOpenInTelegram: "Open the catalog using the “Open catalog” button in your bot chat to send a suggestion.",
     count: (n) => `${n} ${n === 1 ? "product" : "products"}`,
     names: {"sample-clutch":"Sample clutch", "tee-tutto-white":"Tutto Passa T-shirt", "hoodie-tutto-navy":"Tutto Passa hoodie", "bond-gloves":"Bond leather gloves", "heyn-bracelet":"Heyn bracelet", "tee-sttropez-navy":"St.Tropez T-shirt", "tee-tutto-navy":"Tutto Passa T-shirt", "clase-azul-lamp":"Clase Azul lamp", "tee-sttropez-white":"St.Tropez T-shirt"},
     categories: {"Футболки":"T-shirts", "Верхняя одежда":"Outerwear", "Аксессуары":"Accessories"},
@@ -321,6 +335,49 @@ function submitOrder() {
   };
   telegram.sendData(JSON.stringify(payload));
 }
+
+function updateSuggestionState() {
+  const length = suggestionText.value.trim().length;
+  suggestionLength.textContent = String(suggestionText.value.length);
+  sendSuggestionButton.disabled = length < 3 || !suggestionConsent.checked;
+  suggestionStatus.textContent = "";
+}
+
+document.getElementById("openSuggestion").addEventListener("click", () => {
+  suggestionBackdrop.hidden = false;
+  document.body.classList.add("modal-open");
+  suggestionText.focus();
+});
+document.getElementById("closeSuggestion").addEventListener("click", () => {
+  suggestionBackdrop.hidden = true;
+  document.body.classList.remove("modal-open");
+});
+suggestionBackdrop.addEventListener("click", (event) => {
+  if (event.target === suggestionBackdrop) {
+    suggestionBackdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+});
+suggestionText.addEventListener("input", updateSuggestionState);
+suggestionConsent.addEventListener("change", updateSuggestionState);
+sendSuggestionButton.addEventListener("click", () => {
+  const text = suggestionText.value.trim();
+  if (text.length < 3) {
+    suggestionStatus.textContent = t("suggestionTooShort");
+    return;
+  }
+  if (!suggestionConsent.checked) return;
+  if (!telegram || typeof telegram.sendData !== "function") {
+    suggestionStatus.textContent = t("suggestionOpenInTelegram");
+    return;
+  }
+  const payload = {type: "suggestion", consent: true, text};
+  if (new TextEncoder().encode(JSON.stringify(payload)).length > 4000) {
+    suggestionStatus.textContent = t("suggestionTooLong");
+    return;
+  }
+  telegram.sendData(JSON.stringify(payload));
+});
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -500,6 +557,10 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !backdrop.hidden) closeProduct();
   if (event.key === "Escape" && !cartBackdrop.hidden) {
     cartBackdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+  if (event.key === "Escape" && !suggestionBackdrop.hidden) {
+    suggestionBackdrop.hidden = true;
     document.body.classList.remove("modal-open");
   }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
