@@ -170,7 +170,7 @@ try { cart = JSON.parse(localStorage.getItem("silentium-cart-v1") || "[]"); } ca
 let activeCategory = "all";
 const translations = {
   ru: {
-    brandCaption: "Мужская одежда и аксессуары", channel: "Канал", languageAria: "Выбрать язык", heroNote: "Тихая уверенность с первого дня.", showCatalog: "Смотреть каталог",
+    brandCaption: "Мужская одежда и аксессуары", channel: "Канал", languageAria: "Выбрать язык", searchDone: "Готово",
     selected: "ВЫБРАННОЕ", catalog: "Каталог", cart: "Корзина", search: "Найти товар", categoriesAria: "Категории товаров",
     all: "Все", tshirts: "Футболки", outerwear: "Верхняя одежда", accessories: "Аксессуары", filters: "Фильтры", size: "Размер", any: "Любой", color: "Цвет", tag: "Метка", anyF: "Любая",
     bestSeller: "Бестселлер", newIn: "Новинка", sale: "Скидка", sort: "Сортировка", popular: "Сначала популярные", priceLow: "Сначала дешевле", priceHigh: "Сначала дороже",
@@ -190,7 +190,7 @@ const translations = {
     colors: {"Чёрный":"Чёрный", "Белый":"Белый", "Тёмно-синий":"Тёмно-синий", "Коричневый":"Коричневый"},
   },
   en: {
-    brandCaption: "Men’s clothing & accessories", channel: "Channel", languageAria: "Choose language", heroNote: "Quiet confidence from day one.", showCatalog: "Browse collection",
+    brandCaption: "Men’s clothing & accessories", channel: "Channel", languageAria: "Choose language", searchDone: "Done",
     selected: "SELECTED PIECES", catalog: "Collection", cart: "Cart", search: "Search products", categoriesAria: "Product categories",
     all: "All", tshirts: "T-shirts", outerwear: "Outerwear", accessories: "Accessories", filters: "Filters", size: "Size", any: "Any", color: "Color", tag: "Label", anyF: "Any",
     bestSeller: "Bestseller", newIn: "New in", sale: "Sale", sort: "Sort by", popular: "Featured", priceLow: "Price: low to high", priceHigh: "Price: high to low",
@@ -511,9 +511,12 @@ grid.addEventListener("click", (event) => {
   control.addEventListener("change", renderProducts);
 });
 
-document.getElementById("showCatalog").addEventListener("click", () => {
-  document.getElementById("catalog").scrollIntoView({behavior: "smooth", block: "start"});
-});
+const searchBox = searchInput.closest(".search-box");
+searchInput.addEventListener("focus", () => searchBox.classList.add("is-focused"));
+searchInput.addEventListener("blur", () => searchBox.classList.remove("is-focused"));
+const searchDoneButton = document.getElementById("searchDoneButton");
+searchDoneButton.addEventListener("pointerdown", (event) => event.preventDefault());
+searchDoneButton.addEventListener("click", () => searchInput.blur());
 document.getElementById("closeSheet").addEventListener("click", closeProduct);
 backdrop.addEventListener("click", (event) => {
   if (event.target === backdrop) closeProduct();
@@ -554,6 +557,7 @@ document.addEventListener("keydown", (event) => {
     languageMenu.hidden = true;
     languageButton.setAttribute("aria-expanded", "false");
   }
+  if (event.key === "Escape" && document.activeElement === searchInput) searchInput.blur();
   if (event.key === "Escape" && !backdrop.hidden) closeProduct();
   if (event.key === "Escape" && !cartBackdrop.hidden) {
     cartBackdrop.hidden = true;
